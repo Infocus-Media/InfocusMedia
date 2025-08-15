@@ -139,7 +139,7 @@ const FooterGlobe = () => {
               console.log("Navigate to contacts");
             }}
           >
-            let's Go
+            Let's Go
           </motion.button>
         </div>
 

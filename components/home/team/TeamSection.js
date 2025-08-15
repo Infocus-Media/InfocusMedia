@@ -31,8 +31,8 @@ const TeamSection = () => {
   }, [isVisible]);
 
   return (
-    <section ref={sectionRef} className="py-26 px-6">
-      <div className="max-w-7xl mx-auto">
+    <section ref={sectionRef} className="py-26 bg-[#FAFAFA] px-6">
+      <div className="w-full px-6">
         {/* Stats Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
           {/* Stat 1 - Years of Experience */}

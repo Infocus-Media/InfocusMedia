@@ -77,12 +77,16 @@ const Clients = () => {
     // For 3-column layout (below md), place button in middle of last row
     const shouldPlaceButtonInMiddle = columns === 3 && showButton;
     const buttonPosition = shouldPlaceButtonInMiddle
-      ? Math.floor((totalSlots - columns) + (columns / 2)) // Middle of last row
-      : showButton ? clients.length : -1; // After all clients for other layouts, -1 if no button
+      ? Math.floor(totalSlots - columns + columns / 2) // Middle of last row
+      : showButton
+      ? clients.length
+      : -1; // After all clients for other layouts, -1 if no button
 
     for (let i = 0; i < totalSlots; i++) {
-      const clientIndex = showButton && i >= buttonPosition && buttonPosition !== -1 ? i - 1 : i;
-      const isButtonSlot = showButton && i === buttonPosition && buttonPosition !== -1;
+      const clientIndex =
+        showButton && i >= buttonPosition && buttonPosition !== -1 ? i - 1 : i;
+      const isButtonSlot =
+        showButton && i === buttonPosition && buttonPosition !== -1;
       const isClient = clientIndex < clients.length && !isButtonSlot;
 
       if (isButtonSlot) {
@@ -104,9 +108,12 @@ const Clients = () => {
               border-gray-100
             `}
           >
-            <Link href={"/contacts"} className="bg-black text-white px-6 py-3 text-xs md:px-6 md:py-3 cursor-pointer hover:bg-gray-200 hover:text-black hover:scale-105 transition-transform duration-300 rounded-md md:font-medium text-[12px] md:text-[16px] lg:text-[18px]">
+            {/* <Link
+              href={"/contacts"}
+              className="bg-black text-white px-6 py-3 text-xs md:px-6 md:py-3 cursor-pointer hover:bg-gray-200 hover:text-black hover:scale-105 transition-transform duration-300 rounded-md md:font-medium text-[12px] md:text-[16px] lg:text-[18px]"
+            >
               Join Them
-            </Link>
+            </Link> */}
           </div>
         );
       } else if (isClient) {
@@ -116,9 +123,6 @@ const Clients = () => {
         const isLastColumn = (i + 1) % columns === 0;
         const isFirstRow = i < columns;
         const isLastRow = i >= totalSlots - columns;
-
-
-
 
         items.push(
           <div
@@ -172,7 +176,9 @@ const Clients = () => {
 
   return (
     <section className="w-full px-[5%] py-20 flex flex-col items-center justify-center">
-      <h2 className="text-[40px] md:text-[64px] lg:text-[64px] font-bold mb-10">Our Clients</h2>
+      <h2 className="text-[40px] md:text-[64px] lg:text-[64px] font-bold mb-10">
+        Our Clients
+      </h2>
 
       <div
         ref={gridRef}
@@ -180,11 +186,12 @@ const Clients = () => {
       >
         {renderGridItems()}
       </div>
-      <div className="sm:hidden w-full flex items-center justify-center">
-        <Link href={"/contacts"} className="bg-black text-white px-6 px-6 py-3 text-xs md:px-6 md:py-3 cursor-pointer hover:bg-gray-200 hover:text-black hover:scale-105 transition-transform duration-300 rounded-md text-[12px] md:text-[16px] xl:text-[18px]">
-          Join Them
-        </Link>
-      </div>
+      <Link
+        href={"/contacts"}
+        className="bg-black text-white px-6 py-3 text-center my-6 text-xs md:px-6 md:py-3 cursor-pointer hover:bg-gray-200 hover:text-black  transition-transform duration-300 rounded-md md:font-medium text-[12px] md:text-[16px] lg:text-[18px]"
+      >
+        Join Them
+      </Link>
     </section>
   );
 };

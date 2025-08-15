@@ -8,113 +8,157 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 const TransformGlobe = () => {
-  const videoRef = useRef(null);
+  const imageRef = useRef(null);
   const sectionRef = useRef(null);
   const transformContentRef = useRef(null);
   const insightContentRef = useRef(null);
 
   useEffect(() => {
-    // Small delay to ensure other GSAP animations have initialized
+    // Refresh ScrollTrigger to ensure proper positioning
+    ScrollTrigger.refresh();
+    
     const initTimeout = setTimeout(() => {
-      const video = videoRef.current;
+      const image = imageRef.current;
       const section = sectionRef.current;
       const transformContent = transformContentRef.current;
       const insightContent = insightContentRef.current;
 
-      if (!video || !section || !transformContent || !insightContent) return;
+      if (!image || !section || !transformContent || !insightContent) return;
 
-      // Set initial states
-      gsap.set(insightContent, { opacity: 0, y: 50 });
-      gsap.set(transformContent, { opacity: 1, y: 0 });
+      // Force hardware acceleration and set initial states
+      gsap.set([section, image, transformContent, insightContent], {
+        force3D: true,
+        willChange: "transform, opacity"
+      });
 
-      // Create GSAP timeline with ScrollTrigger
+      gsap.set(insightContent, { 
+        opacity: 0, 
+        y: 50,
+        visibility: "hidden"
+      });
+      
+      gsap.set(transformContent, { 
+        opacity: 1, 
+        y: 0,
+        visibility: "visible"
+      });
+
+      gsap.set(image, {
+        scale: 1,
+        transformOrigin: "center center"
+      });
+
+      // Create GSAP timeline with optimized ScrollTrigger settings
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: "top top", // Changed from "top 80px" to "top center"
-          end: "+=4000", // 
-          scrub: 1,
+          start: "top top",
+          end: "+=3000", // Reduced for smoother experience
+          scrub: 1.2, // Slightly increased for smoother scrubbing
           pin: true,
+          markers: false,
           anticipatePin: 1,
           id: "transform-globe",
-          refreshPriority: -1,
+          refreshPriority: 0,
           invalidateOnRefresh: true,
-          pinSpacing: true, // Added to ensure proper spacing
-          onUpdate: (self) => {
-            // Control video playback based on scroll progress
-            const progress = self.progress;
-            if (video.duration) {
-              video.currentTime = video.duration * progress;
+          pinSpacing: true,
+          fastScrollEnd: true, // Helps with smooth scrolling
+          preventOverlaps: true, // Prevents overlap with other pinned sections
+          onRefresh: () => {
+            // Ensure proper state on refresh
+            if (insightContent) {
+              gsap.set(insightContent, { opacity: 0, y: 50, visibility: "hidden" });
             }
-          },
-          onEnter: () => {
-            // Ensure video is ready when entering
-            if (video.readyState >= 2) {
-              video.currentTime = 0;
+            if (transformContent) {
+              gsap.set(transformContent, { opacity: 1, y: 0, visibility: "visible" });
             }
           }
         }
       });
 
-      // Animation sequence with better timing
-tl.to({}, { duration: 0.6 }) // Hold time
-  .to(transformContent, {
-    opacity: 0,
-    y: -50,
-    duration: 0.3,
-    ease: "power2.inOut"
-  }, 0.6) // Start after hold time completes
-  .to(insightContent, {
-    opacity: 1,
-    y: 0,
-    duration: 0.3,
-    ease: "power2.inOut"
-  }, 0.9) // Start after transformContent fade completes (0.6 + 0.3 = 0.9)
-  .to(video, {
-    scale: 1.05,
-    duration: 0.4,
-    ease: "power1.inOut"
-  }, 1.0);
-    }, 100);
+      // Optimized animation sequence with smoother transitions
+      tl.to({}, { duration: 0.4 }) // Initial hold time
+        .to(transformContent, {
+          opacity: 0,
+          y: -30,
+          duration: 0.25,
+          ease: "power2.out",
+          onComplete: () => {
+            gsap.set(transformContent, { visibility: "hidden" });
+          }
+        }, 0.4)
+        .set(insightContent, { visibility: "visible" }, 0.5)
+        .to(insightContent, {
+          opacity: 1,
+          y: 0,
+          duration: 0.25,
+          ease: "power2.out"
+        }, 0.5)
+        .to(image, {
+          scale: 1.08,
+          duration: 0.5,
+          ease: "power1.inOut"
+        }, 0.3);
+
+      // Cleanup function
+      return () => {
+        tl.kill();
+        ScrollTrigger.getById("transform-globe")?.kill();
+      };
+    }, 150); // Slightly increased delay for better initialization
 
     return () => {
       clearTimeout(initTimeout);
-      ScrollTrigger.getById("transform-globe")?.kill();
+      // Clean up any remaining ScrollTrigger instances
+      ScrollTrigger.getAll().forEach(trigger => {
+        if (trigger.vars.id === "transform-globe") {
+          trigger.kill();
+        }
+      });
     };
   }, []);
 
   return (
     <section
       ref={sectionRef}
-      className="TransformGlobe relative h-screen bg-white overflow-hidden"
+      className="TransformGlobe relative h-[100vh] bg-white overflow-hidden"
       style={{ 
         zIndex: 1,
-        marginTop: 0, // Ensure no top margin
-        paddingTop: 0  // Ensure no top padding
+        margin: 0,
+        padding: 0,
+        willChange: "transform", // Optimize for transforms
+        backfaceVisibility: "hidden", // Prevent flickering
+        WebkitBackfaceVisibility: "hidden"
       }}
     >
-      {/* Video Background */}
-      {/* <video
-        ref={videoRef}
-        src="/Blob.mp4"
-        poster="/blob-poster.png"
-        className="absolute inset-0 w-full h-full object-cover"
-        muted
-        playsInline
-        preload="auto"
-        style={{ 
+      {/* Background Image */}
+      <img 
+        ref={imageRef} 
+        src="/blob-poster.png" 
+        alt="Transform Globe" 
+        className="absolute inset-0 w-full h-full object-contain"
+        style={{
           willChange: "transform",
-          top: 0,
-          left: 0
+          backfaceVisibility: "hidden",
+          WebkitBackfaceVisibility: "hidden",
+          transformStyle: "preserve-3d"
         }}
-      /> */}
-
-      <img ref={videoRef} src="/blob-poster.png" alt="Transform Globe" className="absolute inset-0 w-full h-full object-contain" />
+        loading="eager" // Ensure image loads quickly
+        decoding="sync" // Synchronous decoding for smoother experience
+      />
 
       {/* Text Overlay */}
       <div className="absolute inset-0 flex flex-col items-center justify-center z-20">
         {/* Transform content */}
-        <div ref={transformContentRef} className="flex flex-col items-center justify-center absolute inset-0">
+        <div 
+          ref={transformContentRef} 
+          className="flex flex-col items-center justify-center absolute inset-0"
+          style={{
+            willChange: "transform, opacity",
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden"
+          }}
+        >
           <p className="md:text-[18px] text-[16px] lg:text-[22px] font-bold uppercase text-black text-center mb-4 sub-heading">
             WE don't see brands, we see possibilities
           </p>
@@ -132,7 +176,15 @@ tl.to({}, { duration: 0.6 }) // Hold time
         </div>
 
         {/* Insight content */}
-        <div ref={insightContentRef} className="flex flex-col items-center justify-center absolute inset-0">
+        <div 
+          ref={insightContentRef} 
+          className="flex flex-col items-center justify-center absolute inset-0"
+          style={{
+            willChange: "transform, opacity",
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden"
+          }}
+        >
           <p className="md:text-[18px] text-[16px] lg:text-[22px] font-bold uppercase text-black text-center mb-4 sub-heading">
             we make your audience feel, think, and act
           </p>
