@@ -59,9 +59,11 @@ const SheikhCaseStudiesContainer = () => {
           </div>
 
           {/* Text Container */}
-          <div className="w-full lg:w-1/2 text-black lg:items-center font-bandeins-strange px-2 flex text-left sm:text-left md:text-left lg:text-left text-[40px] md:text-[54px] lg:text-[80px] leading-[.99]">
+          <div className="w-full lg:w-1/2 text-black lg:items-center font-bandeins-strange px-2 sm:px-4 flex text-left sm:text-left md:text-left lg:text-left text-[28px] xs:text-[32px] sm:text-[36px] md:text-[54px] lg:text-[67px] leading-[.99]">
             <div className="flex flex-col gap-0">
-              <h1 className="text-green-500 font-bold md:ml-[-230px] lg:ml-0">"</h1>
+              <h1 className="text-green-500 font-bold md:ml-[-230px] lg:ml-0">
+                "
+              </h1>
               <h1 className="font-bold">The future</h1>
               <h1 className="font-bold">belongs to those</h1>
               <h1 className="font-bold">
@@ -74,7 +76,7 @@ const SheikhCaseStudiesContainer = () => {
                   |
                 </motion.span>
               </h1>
-              <p className="font-bold text-sm md:text-[22px] uppercase mt-6">
+              <p className="font-bold text-xs xs:text-sm sm:text-base md:text-[22px] uppercase mt-4 sm:mt-6 leading-tight">
                 H.H. Sheikh Mohammed bin Rashid Al Maktoum
               </p>
             </div>
