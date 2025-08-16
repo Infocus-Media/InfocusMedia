@@ -14,29 +14,29 @@ const Animation = () => {
   const [data, setData] = useState([]);
 
   useEffect(() => {
-      const lenis = new Lenis({
-        duration: 0.6, // Very short
-        easing: (t) => 1 - Math.pow(1 - t, 3), // easeOutCubic - quick stop
-        smooth: true,
-        smoothTouch: false,
-        infinite: false,
-        gestureDirection: "vertical",
-        wheelMultiplier: 0.8, // Reduce wheel sensitivity
-        touchMultiplier: 1.0,
-      });
-  
-      let frame;
-      const raf = (time) => {
-        lenis.raf(time);
-        frame = requestAnimationFrame(raf);
-      };
+    const lenis = new Lenis({
+      duration: 0.6, // Very short
+      easing: (t) => 1 - Math.pow(1 - t, 3), // easeOutCubic - quick stop
+      smooth: true,
+      smoothTouch: false,
+      infinite: false,
+      gestureDirection: "vertical",
+      wheelMultiplier: 0.8, // Reduce wheel sensitivity
+      touchMultiplier: 1.0,
+    });
+
+    let frame;
+    const raf = (time) => {
+      lenis.raf(time);
       frame = requestAnimationFrame(raf);
-  
-      return () => {
-        cancelAnimationFrame(frame);
-        lenis.destroy();
-      };
-    }, []);
+    };
+    frame = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      lenis.destroy();
+    };
+  }, []);
 
   const fetchData = async () => {
     try {
@@ -68,8 +68,7 @@ const Animation = () => {
   const handlePrevImage = (itemIndex, totalImages) => {
     setCurrentImageIndex((prev) => ({
       ...prev,
-      [itemIndex]:
-        prev[itemIndex] > 0 ? prev[itemIndex] - 1 : totalImages - 1,
+      [itemIndex]: prev[itemIndex] > 0 ? prev[itemIndex] - 1 : totalImages - 1,
     }));
   };
 
@@ -77,7 +76,9 @@ const Animation = () => {
     setCurrentImageIndex((prev) => ({
       ...prev,
       [itemIndex]:
-        (prev[itemIndex] || 0) < totalImages - 1 ? (prev[itemIndex] || 0) + 1 : 0,
+        (prev[itemIndex] || 0) < totalImages - 1
+          ? (prev[itemIndex] || 0) + 1
+          : 0,
     }));
   };
 
@@ -115,7 +116,11 @@ const Animation = () => {
                 <div className="lg:hidden">
                   <div className="relative" data-lenis-prevent>
                     <iframe
-                      src={`https://player.vimeo.com/video/${item.videoLinks[getCurrentIndex(index)]?.split("/").pop()}`}
+                      src={`https://player.vimeo.com/video/${item.videoLinks[
+                        getCurrentIndex(index)
+                      ]
+                        ?.split("/")
+                        .pop()}`}
                       title={item.title || "Case Study"}
                       className="w-full h-[600px] md:h-[700px] object-cover"
                       frameBorder="0"
@@ -154,7 +159,9 @@ const Animation = () => {
                     {item.videoLinks.map((videoLink, i) => (
                       <iframe
                         key={i}
-                        src={`https://player.vimeo.com/video/${videoLink?.split("/").pop()}`}
+                        src={`https://player.vimeo.com/video/${videoLink
+                          ?.split("/")
+                          .pop()}`}
                         title={item.title || "Case Study"}
                         className="w-full h-[750px] object-cover"
                         frameBorder="0"
@@ -174,7 +181,7 @@ const Animation = () => {
         <div className="flex justify-center items-center mt-10">
           <button
             onClick={handleSeeMore}
-            className="bg-black hover:bg-gray-200 hover:text-black text-white px-6 py-3 cursor-pointer hover:scale-105 transition-transform duration-300 rounded-md font-medium"
+            className="bg-black hover:bg-gray-200 hover:text-black text-white px-6 py-3 cursor-pointer  transition-transform duration-300 rounded-md font-medium"
           >
             See More
           </button>
