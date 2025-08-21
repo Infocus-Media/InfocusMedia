@@ -68,7 +68,6 @@ export default function Home() {
         <SpotLightClients />
         {/* <ExpertiseSection />     */}
         <SheikhCaseStudiesContainer />
-        
         <TransformGlobe />
         <TeamSection />
         <Location />
