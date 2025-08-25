@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import { useNavbar } from "@/context/NavBarContext";
+import Player from "@vimeo/player";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -17,14 +18,39 @@ export default function HeroSection() {
   const contentOverlayRef = useRef(null);
   const mobileTextRef = useRef(null);
   const tabletTextRef = useRef(null);
+
   const [isHeroLoaded, setIsHeroLoaded] = useState(false);
-  const [isVideoLoaded, setIsVideoLoaded] = useState(false);
+  const [isVideoStarted, setIsVideoStarted] = useState(false);
+  const [isSecondVideoStarted, setIsSecondVideoStarted] = useState(false);
   const [isClient, setIsClient] = useState(false);
 
   // Ensure we're on client side
   useEffect(() => {
     setIsClient(true);
   }, []);
+
+  // Vimeo Player poster logic for both videos
+  useEffect(() => {
+    if (!isClient) return;
+
+    let player1, player2;
+    const iframe1 = videoRef.current?.querySelector("iframe");
+    const iframe2 = secondVideoRef.current?.querySelector("iframe");
+
+    if (iframe1) {
+      player1 = new Player(iframe1);
+      player1.on("play", () => setIsVideoStarted(true));
+    }
+    if (iframe2) {
+      player2 = new Player(iframe2);
+      player2.on("play", () => setIsSecondVideoStarted(true));
+    }
+
+    return () => {
+      if (player1) player1.unload();
+      if (player2) player2.unload();
+    };
+  }, [isClient]);
 
   // GSAP animations for large screens
   useEffect(() => {
@@ -273,7 +299,7 @@ export default function HeroSection() {
     <div
       ref={sectionRef}
       className="relative w-screen overflow-hidden"
-      style={{ height: "100vh" }} // Container height for smooth transition
+      style={{ height: "100vh" }}
     >
       {/* Custom CSS for fullscreen Vimeo videos */}
       <style jsx>{`
@@ -285,27 +311,23 @@ export default function HeroSection() {
           height: 100%;
           overflow: hidden;
         }
-        
         .first-video {
           z-index: 0;
         }
-        
         .second-video {
-          z-index: 10; /* Lower z-index initially */
+          z-index: 10;
         }
-        
         .video-container iframe {
           position: absolute;
           top: 50%;
           left: 50%;
           transform: translate(-50%, -50%);
           width: 100vw;
-          height: 56.25vw; /* 16:9 aspect ratio */
-          min-width: 177.77vh; /* 16:9 aspect ratio */
+          height: 56.25vw;
+          min-width: 177.77vh;
           min-height: 100vh;
           border: none;
         }
-        
         @media (max-aspect-ratio: 16/9) {
           .video-container iframe {
             width: 177.77vh;
@@ -316,23 +338,45 @@ export default function HeroSection() {
 
       {/* First Video Element - Main background video */}
       <div className="video-container first-video" ref={videoRef}>
+        {/* Poster overlay */}
+        {!isVideoStarted && (
+          <img
+            src="/ui-poster.PNG"
+            alt="Poster"
+            className="absolute inset-0 w-full h-full object-cover z-20 pointer-events-none"
+            style={{ transition: "opacity 0.5s", opacity: isVideoStarted ? 0 : 1 }}
+          />
+        )}
         <iframe
           src="https://player.vimeo.com/video/1112468758?background=1&autoplay=1&loop=1&byline=0&title=0&muted=1&controls=0&responsive=1"
           frameBorder="0"
           preload="metadata"
           allow="autoplay; fullscreen; picture-in-picture"
           allowFullScreen
+          playsInline
+          muted
         />
       </div>
 
       {/* Second Video Element - Animates from bottom to top */}
       <div className="video-container second-video" ref={secondVideoRef}>
+        {/* Poster overlay */}
+        {!isSecondVideoStarted && (
+          <img
+            src="/ui-poster.PNG"
+            alt="Poster"
+            className="absolute inset-0 w-full h-full object-cover z-20 pointer-events-none"
+            style={{ transition: "opacity 0.5s", opacity: isSecondVideoStarted ? 0 : 1 }}
+          />
+        )}
         <iframe
           src="https://player.vimeo.com/video/1112468758?background=1&autoplay=1&loop=1&byline=0&title=0&muted=1&controls=0&responsive=1"
           frameBorder="0"
           preload="metadata"
           allow="autoplay; fullscreen; picture-in-picture"
           allowFullScreen
+          playsInline
+          muted
         />
       </div>
 
@@ -342,7 +386,6 @@ export default function HeroSection() {
         className="absolute inset-0 flex flex-col items-center justify-center text-center z-50 px-4 pointer-events-none h-screen"
       >
         <div className="w-full absolute inset-0 h-full"></div>
-
         <img
           src="/logo.png"
           alt="Logo"
