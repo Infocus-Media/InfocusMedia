@@ -319,6 +319,7 @@ export default function HeroSection() {
         <iframe
           src="https://player.vimeo.com/video/1112468758?background=1&autoplay=1&loop=1&byline=0&title=0&muted=1&controls=0&responsive=1"
           frameBorder="0"
+          preload="metadata"
           allow="autoplay; fullscreen; picture-in-picture"
           allowFullScreen
         />
@@ -329,6 +330,7 @@ export default function HeroSection() {
         <iframe
           src="https://player.vimeo.com/video/1112468758?background=1&autoplay=1&loop=1&byline=0&title=0&muted=1&controls=0&responsive=1"
           frameBorder="0"
+          preload="metadata"
           allow="autoplay; fullscreen; picture-in-picture"
           allowFullScreen
         />
