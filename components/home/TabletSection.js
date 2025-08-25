@@ -166,26 +166,54 @@ export default function TabletSection() {
           </div>
         </div>
 
+        {/* Custom CSS for fullscreen Vimeo videos */}
+      <style jsx>{`
+        .video-container {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          overflow: hidden;
+        }
+        
+        .first-video {
+          z-index: 0;
+        }
+        
+        .second-video {
+          z-index: 10; /* Lower z-index initially */
+        }
+        
+        .video-container iframe {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          width: 100vw;
+          height: 56.25vw; /* 16:9 aspect ratio */
+          min-width: 177.77vh; /* 16:9 aspect ratio */
+          min-height: 100vh;
+          border: none;
+        }
+        
+        @media (max-aspect-ratio: 16/9) {
+          .video-container iframe {
+            width: 177.77vh;
+            height: 100vh;
+          }
+        }
+      `}</style>
+
         {/* Mobile Video - Inside pinned container */}
-        <video
-          ref={mobileVideoRef}
-          className="absolute inset-0 z-20 w-full h-full object-cover"
-          src="/media-hero.mp4"
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="auto"
-          style={{
-            width: "100vw",
-            height: "100vh",
-            minWidth: "100vw",
-            minHeight: "100vh",
-            maxWidth: "none",
-            maxHeight: "none",
-            objectFit: "cover",
-          }}
+        <div className="video-container second-video" ref={mobileVideoSectionRef}>
+        <iframe
+          src="https://player.vimeo.com/video/1112468758?background=1&autoplay=1&loop=1&byline=0&title=0&muted=1&controls=0&responsive=1"
+          frameBorder="0"
+          allow="autoplay; fullscreen; picture-in-picture"
+          allowFullScreen
         />
+      </div>
 
         {/* Mobile Content overlay - Inside pinned container */}
         <div

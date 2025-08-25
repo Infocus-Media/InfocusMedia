@@ -19,9 +19,17 @@ export default function HeroSection() {
   const tabletTextRef = useRef(null);
   const [isHeroLoaded, setIsHeroLoaded] = useState(false);
   const [isVideoLoaded, setIsVideoLoaded] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  // Ensure we're on client side
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   // GSAP animations for large screens
   useEffect(() => {
+    if (!isClient) return;
+
     const section = sectionRef.current;
     const text = textRef.current;
     const video = videoRef.current;
@@ -45,19 +53,16 @@ export default function HeroSection() {
       const contentOverlay = contentOverlayRef.current;
 
       gsap.set(text, { attr: { x: startX } });
+      
+      // Position video containers
       gsap.set(video, {
         y: 0,
-        height: "100vh",
-        width: "100vw",
-        objectFit: "cover",
       });
 
-      // Position second video initially below viewport
+      // Position second video initially below viewport and with lower z-index
       gsap.set(secondVideo, {
         y: "100vh",
-        height: "100vh",
-        width: "100vw",
-        objectFit: "cover",
+        zIndex: 10, // Lower z-index initially
       });
 
       // Hide content initially and position it
@@ -104,6 +109,7 @@ export default function HeroSection() {
           secondVideo,
           {
             y: 0, // Move second video up to viewport
+            zIndex: 50, // Increase z-index when it moves up
             ease: "power2.out",
             duration: 0.3,
           },
@@ -156,10 +162,11 @@ export default function HeroSection() {
     return () => {
       ScrollTrigger.getAll().forEach((t) => t.kill());
     };
-  }, []);
+  }, [isClient]);
 
   // GSAP animations for tablet
   useEffect(() => {
+    if (!isClient) return;
     const container = tabletTextRef.current;
     if (!container || window.innerWidth >= 1024 || window.innerWidth < 768)
       return;
@@ -186,10 +193,11 @@ export default function HeroSection() {
     return () => {
       ScrollTrigger.getAll().forEach((t) => t.kill());
     };
-  }, []);
+  }, [isClient]);
 
   // GSAP animations for mobile
   useEffect(() => {
+    if (!isClient) return;
     const container = mobileTextRef.current;
     if (!container || window.innerWidth >= 768) return;
 
@@ -207,7 +215,7 @@ export default function HeroSection() {
     return () => {
       ScrollTrigger.getAll().forEach((t) => t.kill());
     };
-  }, []);
+  }, [isClient]);
 
   const handleVideoLoad = () => {
     setIsVideoLoaded(true);
@@ -216,15 +224,50 @@ export default function HeroSection() {
     }, 1500);
   };
 
+  // Initialize Vimeo player loading
   useEffect(() => {
-    const video = videoRef.current;
-    if (video) {
-      video.addEventListener("loadeddata", handleVideoLoad);
-      return () => {
-        video.removeEventListener("loadeddata", handleVideoLoad);
-      };
-    }
-  }, []);
+    if (!isClient) return;
+
+    const initializeVimeoPlayers = () => {
+      const video1Container = videoRef.current;
+      const video2Container = secondVideoRef.current;
+
+      if (video1Container) {
+        const iframe1 = video1Container.querySelector('iframe');
+        if (iframe1) {
+          iframe1.addEventListener('load', handleVideoLoad);
+        }
+      }
+
+      if (video2Container) {
+        const iframe2 = video2Container.querySelector('iframe');
+        if (iframe2) {
+          // Second video doesn't need to trigger loading state
+        }
+      }
+    };
+
+    // Delay initialization to ensure DOM is ready
+    setTimeout(initializeVimeoPlayers, 1000);
+
+    return () => {
+      const video1Container = videoRef.current;
+      if (video1Container) {
+        const iframe1 = video1Container.querySelector('iframe');
+        if (iframe1) {
+          iframe1.removeEventListener('load', handleVideoLoad);
+        }
+      }
+    };
+  }, [isClient]);
+
+  if (!isClient) {
+    return (
+      <div className="relative w-screen h-screen bg-black flex items-center justify-center">
+        <div className="text-white">Loading...</div>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -232,42 +275,64 @@ export default function HeroSection() {
       className="relative w-screen overflow-hidden"
       style={{ height: "100vh" }} // Container height for smooth transition
     >
+      {/* Custom CSS for fullscreen Vimeo videos */}
+      <style jsx>{`
+        .video-container {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          overflow: hidden;
+        }
+        
+        .first-video {
+          z-index: 0;
+        }
+        
+        .second-video {
+          z-index: 10; /* Lower z-index initially */
+        }
+        
+        .video-container iframe {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          width: 100vw;
+          height: 56.25vw; /* 16:9 aspect ratio */
+          min-width: 177.77vh; /* 16:9 aspect ratio */
+          min-height: 100vh;
+          border: none;
+        }
+        
+        @media (max-aspect-ratio: 16/9) {
+          .video-container iframe {
+            width: 177.77vh;
+            height: 100vh;
+          }
+        }
+      `}</style>
+
       {/* First Video Element - Main background video */}
-      <video
-        ref={videoRef}
-        className="absolute inset-0 z-0 w-screen h-screen object-cover"
-        src="/media-hero.mp4"
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="auto"
-        onLoadedData={handleVideoLoad}
-        style={{
-          minWidth: "100vw",
-          minHeight: "100vh",
-          maxWidth: "100vw",
-          maxHeight: "100vh",
-        }}
-      />
+      <div className="video-container first-video" ref={videoRef}>
+        <iframe
+          src="https://player.vimeo.com/video/1112468758?background=1&autoplay=1&loop=1&byline=0&title=0&muted=1&controls=0&responsive=1"
+          frameBorder="0"
+          allow="autoplay; fullscreen; picture-in-picture"
+          allowFullScreen
+        />
+      </div>
 
       {/* Second Video Element - Animates from bottom to top */}
-      <video
-        ref={secondVideoRef}
-        className="absolute inset-0 z-50 w-screen h-screen object-cover"
-        src="/media-hero.mp4"
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="auto"
-        style={{
-          minWidth: "100vw",
-          minHeight: "100vh",
-          maxWidth: "100vw",
-          maxHeight: "100vh",
-        }}
-      />
+      <div className="video-container second-video" ref={secondVideoRef}>
+        <iframe
+          src="https://player.vimeo.com/video/1112468758?background=1&autoplay=1&loop=1&byline=0&title=0&muted=1&controls=0&responsive=1"
+          frameBorder="0"
+          allow="autoplay; fullscreen; picture-in-picture"
+          allowFullScreen
+        />
+      </div>
 
       {/* Content overlay - moves with video and centers in new position */}
       <div
