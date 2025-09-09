@@ -397,7 +397,7 @@ const Navbar = ({ navbarVisible = true }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 1, ease: "easeInOut" }}
-            className="fixed top-0 left-0 w-full h-screen bg-black z-40 flex items-center justify-center w-full "
+            className="fixed top-0 left-0 w-full h-screen bg-black z-40 flex items-center justify-center "
           >
             <AnimatePresence>
               {menuOpen && (
@@ -442,10 +442,15 @@ const Navbar = ({ navbarVisible = true }) => {
       {/* Navbar */}
       <nav
         ref={navbarRef}
-        className={`fixed  left-0 w-full sm:h-[48px] z-50 px-4 sm:px-6 py-7 sm:py-10 flex items-center justify-between transition-all ${
-          !menuOpen ? "bg-white/30 backdrop-blur-md" : "bg-transparent"
-        } ${navbarVisible ? "translate-y-0" : "-translate-y-full"}`}
+        className={`fixed left-0 w-full sm:h-[48px] z-50 px-4 sm:px-6 py-7 sm:pt-10 sm:pb-24 flex items-center justify-between transition-all
+          ${
+            !menuOpen
+              ? "bg-gradient-to-b from-white/80 via-white/20 to-white/0 backdrop-blur-lg [mask-image:linear-gradient(to_bottom,white_50%,transparent_100%)]"
+              : "bg-transparent"
+          }
+          ${navbarVisible ? "translate-y-0" : "-translate-y-full"}`}
       >
+
         {/* Logo with ref */}
         <div
           ref={logoRef}

@@ -1,15 +1,20 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import CaseStudies from "../CaseStudies";
-import ExpertiseSection from "../ExpertiseSection";
 import Image from "next/image";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const SheikhCaseStudiesContainer = () => {
   const [currentWord, setCurrentWord] = useState(0);
   const [displayText, setDisplayText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
+  const portraitRef = useRef(null);
+  const contentRef = useRef(null);
 
   const words = ["design", "imagine"];
 
@@ -42,24 +47,58 @@ const SheikhCaseStudiesContainer = () => {
     }
   }, [displayText, isDeleting, currentWord, words]);
 
+  // Parallax effect with GSAP
+  useEffect(() => {
+    let ctx = gsap.context(() => {
+      if (portraitRef.current && contentRef.current) {
+        gsap.to(portraitRef.current, {
+          y: () => {
+            // Calculate dynamic movement based on content height
+            const contentHeight = contentRef.current.offsetHeight;
+            return -contentHeight * 0.2; // Move 30% of content height
+          },
+          ease: "none",
+          scrollTrigger: {
+            trigger: contentRef.current,
+            start: "top center", // Start when content top hits viewport bottom
+            end: "bottom top", // End when content bottom hits viewport top
+            scrub: 0.5, // Smoothly follows scroll with slight lag
+            invalidateOnRefresh: true,
+            anticipatePin: 1, // Ensures fixed positioning works smoothly
+          },
+        });
+      }
+    });
+
+    // Refresh ScrollTrigger after rendering
+    const timer = setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 100);
+
+    return () => {
+      ctx.revert();
+      clearTimeout(timer);
+    };
+  }, []);
+
   return (
     <section className="relative w-full">
-      {/* Sticky Portrait Section */}
-      <div className="sticky top-0 min-h-[20vh] sm:min-h-[100vh] lg:min-h-[60vh] w-full z-10">
-        <div className="w-full h-full flex flex-col-reverse lg:flex-row lg:items-center gap-10 bg-white">
+      {/* Fixed Portrait Section with Parallax */}
+      <div ref={portraitRef} className="fixed inset-0 w-full h-screen -z-10 mt-48 -mb-32 lg:mt-0 lg:mb-0">
+        <div className="w-full h-full flex flex-col-reverse lg:flex-row justify-center items-center gap-10 bg-white">
           {/* Image Container */}
-          <div className="w-full md:w-2/3 h-[50vh] md:h-[65vh] lg:h-full">
+          <div className="w-full md:w-2/3 h-1/2 lg:h-full">
             <Image
               width={500}
               height={500}
               src="/assets/portrait.png"
               alt="Portrait"
-              className="w-full h-full object-cover"
+              className="w-full h-full object-contain md:mt-40 object-bottom-left"
             />
           </div>
 
           {/* Text Container */}
-          <div className="w-full lg:w-1/2 text-black lg:items-center font-bandeins-strange px-2 sm:px-4 flex text-left sm:text-left md:text-left lg:text-left text-[28px] xs:text-[32px] sm:text-[36px] md:text-[54px] lg:text-[67px] leading-[.99]">
+          <div className="w-full lg:w-[90%]  text-black font-bandeins-strange px-2 sm:px-4 flex flex-col text-left text-[28px] xs:text-[32px] sm:text-[36px] md:text-[54px] lg:text-[67px] leading-[.99] items-start lg:items-center">
             <div className="flex flex-col gap-0">
               <h1 className="text-green-500 font-bold md:ml-[-230px] lg:ml-0">
                 "
@@ -84,10 +123,16 @@ const SheikhCaseStudiesContainer = () => {
         </div>
       </div>
 
-      {/* Keep existing Foreground Sections */}
-      <div className="relative z-10">
-        <div className="min-h-screen bg-white">
-          <CaseStudies />
+      {/* Content Section (Spacer + Foreground) */}
+      <div ref={contentRef}>
+        {/* Spacer to allow portrait to be seen first */}
+        <div className="h-[60vh]"></div>
+
+        {/* Foreground Section appears after portrait */}
+        <div className="relative z-10">
+          <div className="min-h-[100vh] bg-white">
+            <CaseStudies />
+          </div>
         </div>
       </div>
     </section>

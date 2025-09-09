@@ -27,14 +27,17 @@ const TransformGlobe = () => {
       // Set initial states
       gsap.set(insightContent, { opacity: 0, y: 50, scale: 0.9 });
       gsap.set(transformContent, { opacity: 0, y: 30, scale: 0.95 });
-      gsap.set(background, { scale: 0.8, opacity: 0 });
+      gsap.set(background, {
+        opacity: 0,
+        backgroundSize: "50% auto"
+      });
 
       // Create GSAP timeline with ScrollTrigger
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
           start: "top top",
-          end: "+=4000",
+          end: "+=1800",
           scrub: 1,
           pin: true,
           anticipatePin: 1,
@@ -45,16 +48,22 @@ const TransformGlobe = () => {
         },
       });
 
-      // Animation sequence with enhanced text animations
       tl
-        // Background enter animation
         .to(
           background,
           {
-            scale: 1,
             opacity: 1,
-            duration: 0.3,
+            duration: 0.1,
             ease: "power2.out",
+          },
+          0
+        )
+        .to(
+          background,
+          {
+            backgroundSize: "150% auto",
+            duration: 2,
+            ease: "none",
           },
           0
         )
@@ -82,7 +91,7 @@ const TransformGlobe = () => {
             duration: 0.3,
             ease: "power2.inOut",
           },
-          0.6
+          0.8
         )
         // Insight content enter animation
         .to(
@@ -94,17 +103,7 @@ const TransformGlobe = () => {
             duration: 0.4,
             ease: "back.out(1.1)",
           },
-          0.8
-        )
-        // Background scale effect during middle section
-        .to(
-          background,
-          {
-            scale: 1.03,
-            duration: 0.3,
-            ease: "power1.inOut",
-          },
-          1.0
+          1
         )
         // Hold time for insight content
         .to({}, { duration: 0.4 })
@@ -118,19 +117,8 @@ const TransformGlobe = () => {
             duration: 0.3,
             ease: "power2.in",
           },
-          1.6
+          1.8
         )
-        // Background leave animation
-        .to(
-          background,
-          {
-            scale: 1.2,
-            opacity: 0,
-            duration: 0.3,
-            ease: "power2.in",
-          },
-          1.7
-        );
     }, 100);
 
     return () => {
@@ -142,19 +130,19 @@ const TransformGlobe = () => {
   return (
     <section
       ref={sectionRef}
-      className="TransformGlobe relative h-screen overflow-hidden"
+      className="relative h-screen overflow-hidden bg-white opacity-100 w-screen"
       style={{
         zIndex: 1,
         marginTop: 0,
         paddingTop: 0,
       }}
     >
-      {/* Gradient Background */}
+      {/* Image Background */}
       <div
         ref={backgroundRef}
-        className="absolute inset-0 w-full h-full bg-gradient-to-r from-[#d0eed0] to-[#a6bba1]"
+        className="absolute inset-0 w-full h-full bg-[url(/blob-poster.png)] bg-no-repeat bg-center"
         style={{
-          willChange: "transform",
+          willChange: "background-size, opacity",
           top: 0,
           left: 0,
         }}

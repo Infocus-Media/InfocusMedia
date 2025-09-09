@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import { useNavbar } from "@/context/NavBarContext";
+import { logoPath } from "@/utils/logoPath";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -11,7 +12,7 @@ export default function HeroSection() {
   const { setIsNavbarVisible } = useNavbar();
 
   const sectionRef = useRef(null);
-  const textRef = useRef(null);
+  const pathRef = useRef(null);
   const videoRef = useRef(null);
   const secondVideoRef = useRef(null);
   const contentOverlayRef = useRef(null);
@@ -19,32 +20,44 @@ export default function HeroSection() {
   const tabletTextRef = useRef(null);
   const [isHeroLoaded, setIsHeroLoaded] = useState(false);
   const [isVideoLoaded, setIsVideoLoaded] = useState(false);
+  const [logoMaskYOffset, setLogoMaskYOffset] = useState(0);
+  const [logoMaskScale, setLogoMaskScale] = useState(0);
+
 
   // GSAP animations for large screens
   useEffect(() => {
     const section = sectionRef.current;
-    const text = textRef.current;
+    const path = pathRef.current;
     const video = videoRef.current;
     const secondVideo = secondVideoRef.current;
 
-    if (!section || !text || !video || !secondVideo) return;
+    if (!section || !path || !video || !secondVideo) return;
 
     // Only run GSAP on large screens
     if (window.innerWidth < 1024) return;
 
+    const yOffset = window.innerHeight * 0.17;
+    const Scale = window.innerWidth * 0.0064;
+    
+    setTimeout(() => {
+      setLogoMaskYOffset(yOffset);
+      setLogoMaskScale(Scale);
+    }, 300);
+
     requestAnimationFrame(() => {
-      const textWidth = text.getComputedTextLength();
+      const pathBounds = path.getBBox();
+      const pathWidth = pathBounds.width;
       const viewportWidth = window.innerWidth;
 
-      const startX = 0;
-      const endX = -textWidth + viewportWidth * 0.9;
+      const startX = 40;
+      const endX = ((pathWidth) + (viewportWidth * 2.63)) * -1;
 
       // Get content elements
       const logo = document.querySelector(".logo-fade");
       const textElements = document.querySelectorAll(".text-fade");
       const contentOverlay = contentOverlayRef.current;
 
-      gsap.set(text, { attr: { x: startX } });
+      gsap.set(path, { attr: { transform: `translate(${startX}, ${yOffset}) scale(${Scale})` } });
       gsap.set(video, {
         y: 0,
         height: "100vh",
@@ -82,7 +95,7 @@ export default function HeroSection() {
         scrollTrigger: {
           trigger: section,
           start: "top top",
-          end: "+=5000",
+          end: "+=2000",
           scrub: 1,
           pin: true,
           anticipatePin: 1,
@@ -93,43 +106,33 @@ export default function HeroSection() {
         },
       });
 
-      // Text animation (first 70% of timeline) - horizontal scroll
-      tl.to(text, {
-        attr: { x: endX },
+      // Path animation (first 70% of timeline) - horizontal scroll
+      tl.to(path, {
+        attr: { transform: `translate(${endX}, ${yOffset}) scale(${Scale})` },
         ease: "power1.out",
         duration: 0.7,
       })
-        // At 70% completion, start moving second video up from bottom (overlapping with text animation)
+        // At 70% completion, start moving second video up from bottom
         .to(
           secondVideo,
           {
-            y: 0, // Move second video up to viewport
+            y: 0,
             ease: "power2.out",
             duration: 0.3,
           },
           0.7
-        ) // Start at 70% of timeline
-        // Change text color to black when video is 50% down (at 85% of timeline)
-        .to(
-          text,
-          {
-            attr: { fill: "black" },
-            ease: "none",
-            duration: 0.01,
-          },
-          0.85
-        ) // 70% + (30% * 0.5) = 85% of timeline
+        )
         // Fade out the white mask simultaneously with color change
         .to(
-          ".text-mask-rect",
+          ".path-mask-rect",
           {
             opacity: 0,
             ease: "power2.out",
             duration: 0.15,
           },
           0.85
-        ) // Start when text turns black
-        // Content fade in animation (final phase)
+        )
+        // Content fade-in animation
         .to(
           logo,
           {
@@ -139,7 +142,7 @@ export default function HeroSection() {
             duration: 0.05,
           },
           0.9
-        ) // Start near end
+        )
         .to(
           textElements,
           {
@@ -150,7 +153,7 @@ export default function HeroSection() {
             stagger: 0.01,
           },
           0.95
-        ); // Start at very end
+        );
     });
 
     return () => {
@@ -230,7 +233,7 @@ export default function HeroSection() {
     <div
       ref={sectionRef}
       className="relative w-screen overflow-hidden"
-      style={{ height: "100vh" }} // Container height for smooth transition
+      style={{ height: "100vh" }}
     >
       {/* First Video Element - Main background video */}
       <video
@@ -269,7 +272,7 @@ export default function HeroSection() {
         }}
       />
 
-      {/* Content overlay - moves with video and centers in new position */}
+      {/* Content overlay */}
       <div
         ref={contentOverlayRef}
         className="absolute inset-0 flex flex-col items-center justify-center text-center z-50 px-4 pointer-events-none h-screen"
@@ -314,34 +317,24 @@ export default function HeroSection() {
                 className="absolute inset-0 pointer-events-none"
                 width="100%"
                 height="100%"
+                preserveAspectRatio="xMidYMid meet"
               >
                 <defs>
                   <mask
-                    id="text-mask"
+                    id="path-mask"
                     x="0"
                     y="0"
                     width="100%"
                     height="100%"
-                    maskUnits="userSpaceOnUse"
+                    maskUnits="objectBoundingBox"
                   >
                     <rect x="0" y="0" width="100%" height="100%" fill="white" />
-                    <text
-                      ref={textRef}
-                      x="0"
-                      y="70%"
-                      dominantBaseline="middle"
-                      fontSize="54vw"
-                      textAnchor="start"
-                      fontWeight="bold"
-                      fontFamily="inherit"
+                    <path
+                      ref={pathRef}
+                      d={logoPath}
                       fill="black"
-                      className="whitespace-nowrap"
-                    >
-                      Infocus Media
-                      <tspan fontSize="20vw" dy="-0.65em">
-                        ®
-                      </tspan>
-                    </text>
+                      transform={`translate(40, ${logoMaskYOffset}) scale(${logoMaskScale})`}
+                    />
                   </mask>
                 </defs>
                 <rect
@@ -350,8 +343,8 @@ export default function HeroSection() {
                   width="100%"
                   height="100%"
                   fill="white"
-                  mask="url(#text-mask)"
-                  className="text-mask-rect"
+                  mask="url(#path-mask)"
+                  className="path-mask-rect"
                 />
               </svg>
             </div>

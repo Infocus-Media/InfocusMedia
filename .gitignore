@@ -58,3 +58,8 @@ build/
 
 # Cloudinary temp files (if any used locally)
 cloudinary-temp/
+<<<<<<< HEAD
+=======
+
+.idea
+>>>>>>> faizan/main

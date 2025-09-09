@@ -1,4 +1,3 @@
-
 // "use client";
 // import React, { useRef, useEffect } from "react";
 // import { gsap } from "gsap";
@@ -293,7 +292,10 @@ const FooterGlobe = () => {
         return;
 
       // Set initial states
-      gsap.set(background, { scale: 0.8, opacity: 0 });
+      gsap.set(background, {
+        opacity: 0,
+        backgroundSize: "50% auto"
+      });
       gsap.set(subtitle, { opacity: 0, y: 50, scale: 0.9 });
       gsap.set(mainContent, { opacity: 0, y: 30, scale: 0.95 });
       gsap.set(button, { opacity: 0, scale: 0 });
@@ -315,16 +317,23 @@ const FooterGlobe = () => {
         },
       });
 
-      // Animation sequence with enter animations only
+      // Smooth background animation (like TransformGlobe)
       tl
-        // Background enter animation
         .to(
           background,
           {
-            scale: 1,
             opacity: 1,
-            duration: 0.3,
+            duration: 0.1,
             ease: "power2.out",
+          },
+          0
+        )
+        .to(
+          background,
+          {
+            backgroundSize: "150% auto",
+            duration: 2,
+            ease: "none",
           },
           0
         )
@@ -412,7 +421,7 @@ const FooterGlobe = () => {
   return (
     <section
       ref={sectionRef}
-      className="relative h-screen overflow-hidden"
+      className="relative h-screen overflow-hidden bg-white"
       style={{
         zIndex: 1,
         marginTop: 0,
@@ -422,9 +431,9 @@ const FooterGlobe = () => {
       {/* Background with gradient */}
       <div
         ref={backgroundRef}
-        className="absolute inset-0 w-full h-full bg-gradient-to-r from-[#d0eed0] to-[#c4e4bb]"
+        className="absolute inset-0 w-full h-full bg-[url(/blob-poster.png)] bg-no-repeat bg-center"
         style={{
-          willChange: "transform",
+          willChange: "background-size, opacity, transform",
           top: 0,
           left: 0,
         }}
