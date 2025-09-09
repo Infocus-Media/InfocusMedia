@@ -319,6 +319,8 @@ export default function HeroSection() {
                 height="100%"
                 preserveAspectRatio="xMidYMid meet"
               >
+
+                
                 <defs>
                   <mask
                     id="path-mask"
