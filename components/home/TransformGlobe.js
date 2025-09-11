@@ -1,5 +1,5 @@
 "use client";
-
+// TransformGlobe.js
 import React, { useEffect, useRef } from "react";
 import Link from "next/link";
 import { gsap } from "gsap";
@@ -29,7 +29,8 @@ const TransformGlobe = () => {
       gsap.set(transformContent, { opacity: 0, y: 30, scale: 0.95 });
       gsap.set(background, {
         opacity: 0,
-        backgroundSize: "50% auto"
+        backgroundSize: "250% auto",
+        filter: "blur(100px)"
       });
 
       // Create GSAP timeline with ScrollTrigger
@@ -61,7 +62,8 @@ const TransformGlobe = () => {
         .to(
           background,
           {
-            backgroundSize: "150% auto",
+            backgroundSize: "70% auto",
+            filter: "blur(5px)",
             duration: 2,
             ease: "none",
           },
@@ -108,17 +110,17 @@ const TransformGlobe = () => {
         // Hold time for insight content
         .to({}, { duration: 0.4 })
         // Insight content exit animation
-        .to(
-          insightContent,
-          {
-            opacity: 0,
-            y: -30,
-            scale: 1.1,
-            duration: 0.3,
-            ease: "power2.in",
-          },
-          1.8
-        )
+        // .to(
+        //   insightContent,
+        //   {
+        //     opacity: 0,
+        //     y: -30,
+        //     scale: 1.1,
+        //     duration: 0.3,
+        //     ease: "power2.in",
+        //   },
+        //   1.8
+        // )
     }, 100);
 
     return () => {
@@ -140,7 +142,7 @@ const TransformGlobe = () => {
       {/* Image Background */}
       <div
         ref={backgroundRef}
-        className="absolute inset-0 w-full h-full bg-[url(/blob-poster.png)] bg-no-repeat bg-center"
+        className="absolute inset-0 w-full h-full bg-[url(/blob-poster-2.jpg)] bg-no-repeat bg-center"
         style={{
           willChange: "background-size, opacity",
           top: 0,
