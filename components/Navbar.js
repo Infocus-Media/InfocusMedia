@@ -49,6 +49,7 @@ const Navbar = ({ navbarVisible = true }) => {
   const rafId = useRef(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const [logoWhite, setLogoWhite] = useState(false);
+  const [isDarkSection, setIsDarkSection] = useState(false);
 
   // Force check on route change
   useEffect(() => {
@@ -71,7 +72,19 @@ const Navbar = ({ navbarVisible = true }) => {
     };
   }, []);
 
-  // Optimized debounce with trend analysis
+    useEffect(() => {
+        const handleNavbarTheme = (event) => {
+            const { theme, sectionId } = event.detail;
+
+            setIsDarkSection(theme==="dark");
+        };
+        window.addEventListener('navbar-theme-change', handleNavbarTheme);
+        return () => {
+            window.removeEventListener('navbar-theme-change', handleNavbarTheme);
+        };
+    }, []);
+
+    // Optimized debounce with trend analysis
   const debouncedSetDarkBg = useCallback((value) => {
     if (checkTimeoutRef.current) {
       clearTimeout(checkTimeoutRef.current);
@@ -445,7 +458,7 @@ const Navbar = ({ navbarVisible = true }) => {
         className={`fixed left-0 w-full sm:h-[48px] z-50 px-4 sm:px-6 py-7 sm:pt-10 sm:pb-24 flex items-center justify-between transition-all
           ${
             !menuOpen
-              ? "bg-gradient-to-b from-white/80 via-white/20 to-white/0 backdrop-blur-lg [mask-image:linear-gradient(to_bottom,white_50%,transparent_100%)]"
+              ? "bg-transparent backdrop-blur-lg [mask-image:linear-gradient(to_bottom,white_30%,transparent_100%)]"
               : "bg-transparent"
           }
           ${navbarVisible ? "translate-y-0" : "-translate-y-full"}`}
@@ -459,7 +472,7 @@ const Navbar = ({ navbarVisible = true }) => {
           <Link href={"/"}>
             {/* Black logo as fallback */}
             <Image
-              src={menuOpen ? "/logo.png" : "/logo-black.png"}
+              src={(menuOpen||isDarkSection) ? "/logo.png" : "/logo-black.png"}
               alt="Infocus Media Logo"
               width={250}
               height={68}
