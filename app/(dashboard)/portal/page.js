@@ -13,7 +13,7 @@ import Loader from "@/components/Loader";
 const Page = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [visibleItems, setVisibleItems] = useState(6);
+  const [visibleItems, setVisibleItems] = useState(1000);
 
   const fetchData = async () => {
     try {
