@@ -17,7 +17,7 @@ const SheikhCaseStudiesContainer = () => {
   const contentRef = useRef(null);
   const spacerRef = useRef(null);
 
-  const words = ["design", "imagine"];
+  const words = ["design", "imagine", "execute"];
 
   // Typing effect
   useEffect(() => {
