@@ -17,7 +17,7 @@ const SheikhCaseStudiesContainer = () => {
   const contentRef = useRef(null);
   const spacerRef = useRef(null);
 
-  const words = ["design", "imagine", "execute"];
+  const words = ["design", "imagine", "execute it"];
 
   // Typing effect
   useEffect(() => {
@@ -120,7 +120,7 @@ const SheikhCaseStudiesContainer = () => {
           </div>
 
           {/* Text Container */}
-          <div className="w-full lg:w-[90%]  text-black font-bandeins-strange px-2 sm:px-4 flex flex-col text-left text-[28px] xs:text-[32px] sm:text-[36px] md:text-[54px] lg:text-[67px] leading-[.99] items-start lg:items-center">
+          <div className="w-full lg:w-[90%]  text-black font-bandeins-strange px-2 sm:px-4 flex flex-col text-left text-[28px] xs:text-[32px] sm:text-[36px] md:text-[54px] lg:text-[62px] xlg:text-[70px] leading-[.99] items-start lg:items-center">
             <div className="flex flex-col gap-0">
               <h1 className="text-green-500 font-bold md:ml-[-230px] lg:ml-0">
                 "
