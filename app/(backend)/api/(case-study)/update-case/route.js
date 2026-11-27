@@ -1,10 +1,11 @@
+import { withAuth } from "@/lib/authMiddleware";
 // File: app/(backend)/api/case-studies/route.js
 
 import { connectDB } from "@/lib/mongoose";
 import { CaseStudy } from "@/lib/models/CaseStudy";
 import { NextResponse } from "next/server";
 
-export async function PATCH(request) {
+async function handlePATCH(request) {
   try {
     await connectDB();
 
@@ -29,3 +30,5 @@ export async function PATCH(request) {
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
+
+export const PATCH = withAuth(handlePATCH);

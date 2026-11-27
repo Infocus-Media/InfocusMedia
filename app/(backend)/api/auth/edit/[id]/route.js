@@ -1,3 +1,4 @@
+import { withAuth } from "@/lib/authMiddleware";
 // File: app/(backend)/api/auth/update-user/[id]/route.js
 
 import { User } from "@/lib/models/User";
@@ -5,16 +6,14 @@ import { connectDB } from "@/lib/mongoose";
 import { NextResponse } from "next/server";
 import bcrypt from "bcrypt";
 
-export async function PATCH(request, { params }) {
+async function handlePATCH(request, { params }) {
   try {
     await connectDB();
 
-    const { id } = params;
+    const { id } = await params;
     const { name, email, password } = await request.json();
 
 
-    console.log(name, email, password);
-    console.log(id);
 
     const updateData = {};
     if (name) updateData.name = name;
@@ -24,7 +23,7 @@ export async function PATCH(request, { params }) {
       updateData.password = hashedPassword;
     }
 
-    const updatedUser = await User.findByIdAndUpdate(id, updateData, { new: true });
+    const updatedUser = await User.findByIdAndUpdate(id, updateData, { new: true }).select("-password");
 
     if (!updatedUser) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
@@ -35,7 +34,12 @@ export async function PATCH(request, { params }) {
       { status: 200 }
     );
   } catch (error) {
+    if (error?.code === 11000) {
+      return NextResponse.json({ error: "Email is already in use" }, { status: 409 });
+    }
     console.error("Error updating user:", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
+
+export const PATCH = withAuth(handlePATCH);

@@ -45,10 +45,12 @@ const ProfilePage = () => {
         payload.password = formData.password;
       }
 
-      const res = await axios.patch(`/api/auth/update-user/${user._id}`, payload);
+      const res = await axios.patch("/api/auth/update-user", payload);
 
       if (res.status === 200) {
         setUser(res.data.user);
+        localStorage.setItem("user", JSON.stringify(res.data.user));
+        setFormData((prev) => ({ ...prev, password: "" }));
         setMessage("Profile updated successfully");
       }
     } catch (error) {

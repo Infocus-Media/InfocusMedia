@@ -1,3 +1,4 @@
+import { withAuth } from "@/lib/authMiddleware";
 // File: app/(backend)/api/auth/signup/route.js
 
 import { User } from "@/lib/models/User";
@@ -5,7 +6,7 @@ import { connectDB } from "@/lib/mongoose";
 import { NextResponse } from "next/server";
 import bcrypt from "bcrypt";
 
-export async function POST(request) {
+async function handlePOST(request) {
   await connectDB();
 
   const { email, name, password } = await request.json();
@@ -27,3 +28,5 @@ export async function POST(request) {
     { status: 201 }
   );
 }
+
+export const POST = withAuth(handlePOST);

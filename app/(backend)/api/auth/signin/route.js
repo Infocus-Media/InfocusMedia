@@ -14,7 +14,7 @@ export async function POST(request) {
   const user = await User.findOne({ email });
 
   if (!user) {
-    return NextResponse.json({ error: "User not found" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
   }
 
   
@@ -26,11 +26,11 @@ export async function POST(request) {
   });
 
   if (!matchPassword) {
-    return NextResponse.json({ error: "Invalid password" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
   }
 
   return NextResponse.json(
-    { message: "Login successfully", user: { email: user.email, name: user.name }, token },
+    { message: "Login successfully", user: { id: user._id, email: user.email, name: user.name }, token },
     { status: 200 }
   );
 }

@@ -1,8 +1,9 @@
+import { withAuth } from "@/lib/authMiddleware";
 
 import { NextRequest, NextResponse } from "next/server";
 import axios from "axios";
 
-export async function POST(request) {
+async function handlePOST(request) {
   try {
     const formData = await request.formData();
     const file = formData.get("file");
@@ -38,3 +39,5 @@ export async function POST(request) {
     );
   }
 }
+
+export const POST = withAuth(handlePOST);

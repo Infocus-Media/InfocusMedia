@@ -1,8 +1,9 @@
+import { withAuth } from "@/lib/authMiddleware";
 import { connectDB } from "@/lib/mongoose";
 import { CaseStudy } from "@/lib/models/CaseStudy";
 import { NextResponse } from "next/server";
 
-export async function DELETE(request, { params }) {
+async function handleDELETE(request, { params }) {
   try {
     await connectDB();
 
@@ -23,3 +24,5 @@ export async function DELETE(request, { params }) {
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
+
+export const DELETE = withAuth(handleDELETE);

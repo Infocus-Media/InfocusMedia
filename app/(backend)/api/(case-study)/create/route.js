@@ -1,16 +1,16 @@
+import { withAuth } from "@/lib/authMiddleware";
 // File: app/(backend)/api/case-studies/route.js
 
 import { connectDB } from "@/lib/mongoose";
 import { CaseStudy } from "@/lib/models/CaseStudy";
 import { NextResponse } from "next/server";
 
-export async function POST(request) {
+async function handlePOST(request) {
   try {
     await connectDB();
 
     const { title, description, content, image } = await request.json();
 
-    console.log(title, description, content, image);
 
     // Basic validation (optional but recommended)
     if (!title || !description || !content) {
@@ -29,3 +29,5 @@ export async function POST(request) {
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
+
+export const POST = withAuth(handlePOST);

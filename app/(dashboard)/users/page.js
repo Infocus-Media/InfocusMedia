@@ -29,11 +29,13 @@ const Page = () => {
   }, []);
 
   const handleDelete = async (id) => {
+    if (!confirm("Are you sure you want to delete this user?")) return;
     try {
       await axios.delete(`/api/auth/delete-user/${id}`);
       fetchData();
     } catch (error) {
       console.error(error);
+      alert(error.response?.data?.error || "Failed to delete user");
     }
   };
 
@@ -58,6 +60,7 @@ const Page = () => {
       setShowModal(false);
     } catch (error) {
       console.error(error);
+      alert(error.response?.data?.error || "Failed to save user");
     }
   };
 

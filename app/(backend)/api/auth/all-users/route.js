@@ -1,14 +1,15 @@
+import { withAuth } from "@/lib/authMiddleware";
 // File: app/(backend)/api/auth/signin/route.js
 
 import { User } from "@/lib/models/User";
 import { connectDB } from "@/lib/mongoose";
 import { NextResponse } from "next/server";
 
-export async function GET() {
+async function handleGET() {
   try {
     await connectDB();
 
-    const users = await User.find({});
+    const users = await User.find({}).select("-password");
 
     return NextResponse.json(
       { message: "Users fetched successfully", users },
@@ -22,3 +23,5 @@ export async function GET() {
     );
   }
 }
+
+export const GET = withAuth(handleGET);

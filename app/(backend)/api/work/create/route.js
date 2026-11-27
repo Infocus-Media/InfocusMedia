@@ -1,8 +1,9 @@
+import { withAuth } from "@/lib/authMiddleware";
 import { connectDB } from "@/lib/mongoose";
 import { Work } from "@/lib/models/Work";
 import { NextResponse } from "next/server";
 
-export async function POST(request) {
+async function handlePOST(request) {
   try {
     await connectDB();
 
@@ -63,3 +64,5 @@ export async function POST(request) {
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
+
+export const POST = withAuth(handlePOST);

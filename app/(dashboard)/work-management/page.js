@@ -63,6 +63,7 @@ const WorkPage = () => {
         method: editingWork ? 'PATCH' : 'POST',
         headers: {
           'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage.getItem('token')}`,
         },
         body: JSON.stringify(workData),
       });
@@ -101,6 +102,7 @@ const WorkPage = () => {
     try {
       const response = await fetch(`/api/work/delete/${workId}`, {
         method: 'DELETE',
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
       });
 
       const result = await response.json();
