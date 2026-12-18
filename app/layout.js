@@ -1,4 +1,5 @@
 import "./globals.css";
+import Script from "next/script";
 import 'react-toastify/dist/ReactToastify.css';
 import Navbar from "../components/Navbar";
 import ParallaxWrapper from "../components/ParallaxWrapper";
@@ -63,6 +64,20 @@ export default function RootLayout({ children }) {
             />
           </NavbarProvider>
         </AuthProvider>
+              <Script
+  src="https://www.googletagmanager.com/gtag/js?id=G-03B5MTGWZW"
+  strategy="afterInteractive"
+/>
+
+<Script id="google-analytics" strategy="afterInteractive">
+  {`
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){window.dataLayer.push(arguments);}
+    window.gtag = gtag;
+    gtag('js', new Date());
+    gtag('config', 'G-03B5MTGWZW');
+  `}
+</Script>
         <SpeedInsights/>
       </body>
     </html>
